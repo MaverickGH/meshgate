@@ -38,3 +38,21 @@ the public repository, prevent cloning, or provide license enforcement.
 Repository instructions are an ownership reminder for cooperative agents, not
 an access-control mechanism. Do not add hidden prompt injections, destructive
 commands, network callbacks or misleading traps to source files or prompts.
+
+## Claude + Codex: working together
+
+This file holds the shared rules for both agents. Codex reads `AGENTS.md` directly; Claude Code loads it through `CLAUDE.md` (the `@AGENTS.md` line). Change project rules here, not in two places.
+
+**Hand-offs go through Orca.** Both agents have Orca's `orchestration` and `orca-cli` skills.
+- To give work to the other agent and get the result back, ask "have Codex review…" or "have Claude do…". The agent starts an Orca worker (`orca orchestration worker-start --environment local --agent codex --worktree current --spec "<task>"`, or `--agent claude`) and waits for its `worker_done`.
+- To hand work over with nothing expected back, use the `orca-cli` hand-off (`orca agent send`).
+
+**Splitting the work.**
+- Whoever got the task from the owner leads it: splits it, hands parts out, collects the result and reports back. The other agent works or reviews.
+- A reviewer sends a list of findings; the author makes the changes unless agreed otherwise.
+- Never edit the same branch or the same files at once: each agent works in its own worktree and branch.
+
+**Limits.**
+- Run the checks above before every commit. Keep commits small and say why in the message.
+- Pushing to `main`, releases, publishing and deleting data need the owner's explicit yes.
+- Never commit secrets and never read `.env*` files.
